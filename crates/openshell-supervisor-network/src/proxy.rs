@@ -1541,6 +1541,10 @@ async fn handle_tcp_connection(
     // gate needs it) and drives the raw-tunnel branch below.
 
     // Build request-processing context shared by CONNECT and forward HTTP.
+    let workspace = policy_local_ctx
+        .as_ref()
+        .map(|ctx| ctx.workspace())
+        .unwrap_or_default();
     let mut ctx = relay::http_context(
         &decision,
         provider_credentials,
@@ -1548,6 +1552,7 @@ async fn handle_tcp_connection(
         activity_tx.clone(),
         dynamic_credentials.clone(),
         agent_proposals,
+        workspace,
     );
 
     if effective_tls_skip {
@@ -4339,6 +4344,10 @@ async fn handle_forward_proxy(
         .map_or_else(std::collections::HashMap::new, |query| {
             crate::l7::rest::parse_query_params(query).unwrap_or_default()
         });
+    let workspace = policy_local_ctx
+        .as_ref()
+        .map(|ctx| ctx.workspace())
+        .unwrap_or_default();
     let mut l7_ctx = relay::http_context(
         &decision,
         provider_credentials,
@@ -4346,6 +4355,7 @@ async fn handle_forward_proxy(
         activity_tx.cloned(),
         dynamic_credentials.clone(),
         agent_proposals,
+        workspace,
     );
     l7_ctx.request_default_port = match scheme.as_str() {
         "http" => Some(80),
